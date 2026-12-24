@@ -24,7 +24,6 @@ assistance.
 
 - [Background](#background)
 - [What it does](#what-it-does)
-- [In development: seals requested by AI agents](#in-development-seals-requested-by-ai-agents)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [API overview](API.md) (separate page)
@@ -92,46 +91,6 @@ no key management, no API security and no user workflow. This project builds tho
 - Signs digests through CNG. This works with the Microsec key storage provider, which asks for approval on
   the phone. Smart cards should work the same way, but this has not been tried yet.
 - The Bridge never receives the document, only its digest.
-
-## In development: seals requested by AI agents
-
-An organisation may let an AI agent issue documents, such as invoices, in its name. The seal then has to answer two
-questions later: who allowed the agent to do this, and within what limits? An optional module of sign-service,
-`sign-agent`, is being built for this. The agent never has access to the key; it can only ask for a seal.
-
-```mermaid
-flowchart LR
-    agent["AI agent"] -- "PDF, request,<br/>access token" --> token["Check token:<br/>agent, principal, scope"]
-    token --> rules{"Rules"}
-    rules -- "within limit" --> record["Mandate record"]
-    rules -- "above limit" --> person["Approval by a person"]
-    rules -- "not allowed" --> denied["Denied,<br/>request recorded"]
-    person -- approved --> record
-    person -- "denied or expired" --> denied
-    record --> seal["PAdES seal that refers<br/>to the record"]
-```
-
-**Working today**, on the demo installation with a test token issuer and a test seal:
-
-- The agent presents a JWT access token that names both the agent and the person or role it acts for (the `act`
-  claim of RFC 8693), and carries what it may request (RFC 9396).
-- Rules in the configuration limit the document types, keys, amounts and the number of requests in 24 hours. The
-  token can only narrow the rules, never widen them.
-- Above the limit the document is held until the client's system sends a person's decision, or the request
-  expires.
-- Every sealed request has a mandate record: who asked, for whom, under which version of which rule, and who
-  approved it. The seal contains the SHA-256 hash of the record, so a later change to the record can be detected.
-- Keys can be reserved for agent requests, so these seals can be told apart by their certificate.
-
-**Still to be done:**
-
-- The amount is what the agent states. The service does not yet compare it with the content of the document.
-- The approver's own signature on the mandate record. Today the client's system identifies the approver.
-- An MCP interface, so that agents can use the service as a tool. Today there is only a REST API.
-- A tamper-evident log and an evidence package that can be checked offline.
-
-The seal shows that the document was issued under the organisation's rules with a recorded mandate. It does not
-show that the content is correct. The module only gives seals; an agent cannot get a personal signature from it.
 
 ## Screenshots
 
@@ -418,7 +377,6 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 
 ## Limitations and next steps
 
-- Seals requested by AI agents are [in development](#in-development-seals-requested-by-ai-agents).
 - Signing with a real smart card has not been tried.
 - Only test certificates have been used. A production setup needs a qualified seal in a QSCD (HSM or remote
   seal) and a TSA contract.
@@ -427,6 +385,9 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 - Throughput was measured with mock trust services, on a laptop, a desktop and a home server. Only short runs
   used a public test TSA. A run against a TSA under contract, on server hardware, is still to be done.
 - The Bridge is Windows only. Smart card signing on macOS or Linux would need another local program.
+- A possible direction is sealing documents issued by AI agents. The business system that calls the service would
+  check the agent, its limits and the approval, because it has the document data, the users and the workflow. The
+  service would only seal, as it does for any other client.
 
 ## Technology
 

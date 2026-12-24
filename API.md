@@ -191,24 +191,6 @@ Between the certificate and the signatures the service checks the signer against
 documents and computes the digests. After the signatures arrive it verifies each value against the certificate,
 then the job goes on like any other: timestamp, revocation data, `DONE`.
 
-## Agent requests (in development)
-
-The optional `sign-agent` module lets an AI agent request a seal within configured rules. The
-[README](README.md#in-development-seals-requested-by-ai-agents) describes the idea and what is still missing. These
-endpoints may change.
-
-| Method and path | Caller | Purpose |
-|---|---|---|
-| `POST /agent/seal` | Agent (`Authorization: Bearer`) | Request a seal (multipart: the PDF and a JSON request with document type, amount, currency and key) |
-| `GET /agent/seal/{id}?wait=30`, `GET /agent/seal/{id}/result` | Agent | Status with long polling, and the sealed PDF |
-| `GET /agent/mandates/{hash}` | Agent | The mandate record of its own request |
-| `GET /mandates/{hash}` | Client (`X-Api-Key`) | Any mandate record of the client |
-| `GET /agent-approvals`, `GET /agent-approvals/{id}/document` | Client | Requests waiting for approval, and the document |
-| `POST /agent-approvals/{id}` | Client | The decision: `approve` or `deny`, and who made it |
-
-A request is `ALLOWED`, `AWAITING_APPROVAL` or `DENIED`, with a reason if denied. While it waits, its job is in an
-additional state, `HELD`. An `agent.approval_pending` callback can tell the client about a new one.
-
 ## Validation
 
 ```http
