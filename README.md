@@ -1,18 +1,20 @@
-# Signing service and Direct Signer: a case study
+# Signing service and Direct Signer: design and lessons learned
 
 A self-hosted electronic signature platform built on the EU DSS library. It has three parts:
 
 - **sign-service** (Java 21, Spring Boot, EU DSS): a REST service that seals documents with organisation keys
   and coordinates personal qualified signatures. It handles PAdES, XAdES, CAdES, JAdES and ASiC at levels B-B to
   B-LTA, and it validates and extends signatures.
-- **Direct Signer** (ASP.NET Core 9, Razor Pages): a web application where staff upload documents and seal or sign
+- **[Direct Signer](https://github.com/boldizsar-labs/signing-web)** (ASP.NET Core 9, Razor Pages): a web application where staff upload documents and seal or sign
   them. It is the first client of the service.
-- **Direct Signer Bridge** (.NET 9, Windows Forms): a small local program. It signs the service's digests with
-  the user's own qualified key, which can be a smart card or a mobile remote key.
+- **[Direct Signer Bridge](https://github.com/boldizsar-labs/signing-bridge)** (.NET 9, Windows Forms): a small local program. It signs the service's digests with
+  the user's own qualified key. It was tried with a mobile remote key; smart cards use the same Windows interface
+  but have not been tried yet.
 
 This is a portfolio project. It runs on a home server with public test certificates from Microsec (e-Szignó), a
-Hungarian qualified trust service provider. It is not in production, but it was built to be production-ready. The
-source code is private. This repository describes what the system does, why it is built the way it is, and what
+Hungarian qualified trust service provider. It is not in production, but it was designed with
+production use in mind. The source of the web application and the Bridge is public, the source of sign-service is
+private. This repository describes what the system does, why it is built the way it is, and what
 was learned on the way.
 
 The architecture, the design and the decisions described here are my own. The code was written with AI
@@ -22,6 +24,7 @@ assistance.
 
 - [Background](#background)
 - [What it does](#what-it-does)
+- [In development: seals requested by AI agents](#in-development-seals-requested-by-ai-agents)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [API overview](API.md) (separate page)
@@ -35,7 +38,7 @@ assistance.
 
 ## Background
 
-The starting point was an organisation with two different signing needs:
+The system is designed for an organisation with two different signing needs:
 
 1. **Seals at volume.** Its document management system needs to seal 100,000 or more documents a day. Most of
    them come from mass digitisation: scanned and converted documents of every kind, in any format, from
@@ -45,7 +48,7 @@ The starting point was an organisation with two different signing needs:
 2. **Personal qualified signatures inside internal tools.** Some documents must be signed by a person, with a
    qualified signature. Staff already have qualified keys: smart cards, or Microsec's mobile remote key (mTKSZ),
    which they approve in a phone app. The goal was to use these existing keys from a web application, without a
-   per-user server-side signing SDK and without a separate desktop signing product.
+   vendor's signing SDK on the server and without a separate desktop signing product.
 
 Third-party solutions exist for both needs: commercial signing SDKs, and the integration SDKs of trust service
 providers for their remote signing services. They can be integrated, but they were not the focus of this
@@ -66,7 +69,7 @@ no key management, no API security and no user workflow. This project builds tho
 | Approval | Keys that need a person's approval: the job waits in `AWAITING_APPROVAL` until the signer approves or the approval expires |
 | Validation | Simple JSON result, or the full DSS reports (detailed, diagnostic, ETSI). EU trusted lists are loaded and checked |
 | PDF extras | Visible signature from templates, placed on the first free spot of a grid. Certification clause as an attachment or an annotation |
-| Jobs | Asynchronous jobs with idempotency keys, long polling, batches, HMAC-signed callbacks, expiry dates on results |
+| Jobs | Asynchronous jobs with idempotency keys, long polling, batches, HMAC-signed callbacks. The result shows until when the signature stays verifiable without extension |
 | Running it | Per-key TSA profiles, circuit breakers per TSA, Prometheus metrics, audit log, PDFs up to 1.5 GB |
 
 ### Direct Signer (web application)
@@ -78,7 +81,7 @@ no key management, no API security and no user workflow. This project builds tho
 - Validation and extension pages for signed documents.
 - User management: each user can use only the seals an administrator assigned. Personal signing is tied to the
   certificate recorded for the user.
-- Results are kept for 24 hours, then deleted, both locally and in the service.
+- Results are kept for 24 hours by default, then deleted, both locally and in the service.
 - Hungarian and English UI.
 
 ### Direct Signer Bridge (local program)
@@ -86,9 +89,49 @@ no key management, no API security and no user workflow. This project builds tho
 - Registered as the handler of `sign-client://` links. It accepts only the services listed in its settings.
 - Picks the user's certificate from the Windows store. If the request names the expected signer, only that
   certificate qualifies.
-- Signs digests through CNG. This works with smart cards and with the Microsec key storage provider, which asks
-  for approval on the phone.
-- The document never reaches the user's computer, only its digest.
+- Signs digests through CNG. This works with the Microsec key storage provider, which asks for approval on
+  the phone. Smart cards should work the same way, but this has not been tried yet.
+- The Bridge never receives the document, only its digest.
+
+## In development: seals requested by AI agents
+
+An organisation may let an AI agent issue documents, such as invoices, in its name. The seal then has to answer two
+questions later: who allowed the agent to do this, and within what limits? An optional module of sign-service,
+`sign-agent`, is being built for this. The agent never has access to the key; it can only ask for a seal.
+
+```mermaid
+flowchart LR
+    agent["AI agent"] -- "PDF, request,<br/>access token" --> token["Check token:<br/>agent, principal, scope"]
+    token --> rules{"Rules"}
+    rules -- "within limit" --> record["Mandate record"]
+    rules -- "above limit" --> person["Approval by a person"]
+    rules -- "not allowed" --> denied["Denied,<br/>request recorded"]
+    person -- approved --> record
+    person -- "denied or expired" --> denied
+    record --> seal["PAdES seal that refers<br/>to the record"]
+```
+
+**Working today**, on the demo installation with a test token issuer and a test seal:
+
+- The agent presents a JWT access token that names both the agent and the person or role it acts for (the `act`
+  claim of RFC 8693), and carries what it may request (RFC 9396).
+- Rules in the configuration limit the document types, keys, amounts and the number of requests in 24 hours. The
+  token can only narrow the rules, never widen them.
+- Above the limit the document is held until the client's system sends a person's decision, or the request
+  expires.
+- Every sealed request has a mandate record: who asked, for whom, under which version of which rule, and who
+  approved it. The seal contains the SHA-256 hash of the record, so a later change to the record can be detected.
+- Keys can be reserved for agent requests, so these seals can be told apart by their certificate.
+
+**Still to be done:**
+
+- The amount is what the agent states. The service does not yet compare it with the content of the document.
+- The approver's own signature on the mandate record. Today the client's system identifies the approver.
+- An MCP interface, so that agents can use the service as a tool. Today there is only a REST API.
+- A tamper-evident log and an evidence package that can be checked offline.
+
+The seal shows that the document was issued under the organisation's rules with a recorded mandate. It does not
+show that the content is correct. The module only gives seals; an agent cannot get a personal signature from it.
 
 ## Screenshots
 
@@ -132,7 +175,7 @@ flowchart LR
     bridge -- "approval API<br/>(via web app)" --> proxy
     bridge --- key
     web --> webdb
-    web -- "HTTPS, API key,<br/>pinned certificate" --> svc
+    web -- "HTTPS, API key" --> svc
     edms -- "HTTPS, API key" --> svc
     svc --> svcdb
     svc --> files
@@ -205,26 +248,26 @@ signing service, can be added the same way, without putting the SDK into the cor
 
 **5. Personal signatures with the user's own key, signing only digests.** The service prepares the document and
 the local program signs the digest. A trust service provider's integration SDK was the alternative, but it ties
-the solution to one provider and needs per-user setup. The local program works with any key Windows can use. It
-was tested with the Microsec key storage provider: every signature is approved on the phone, which is the eIDAS
-requirement for qualified remote keys.
+the solution to one provider. The cost is a small program to install on each user's computer. It is designed for
+any RSA or EC key in the Windows certificate store, and was tested with the Microsec key storage provider, where
+every signature is approved on the phone.
 
 **6. The service does not know users.** It knows clients (API keys) and which keys each client may use. The web
 application decides which user may use which seal, and passes the user's name in `On-Behalf-Of` for the audit
 log. This keeps the service small and lets every client keep its own user model.
 
 **7. A one-time token per job for the local program.** The Bridge receives a token that is valid for one approval
-session and a few minutes. It never sees the client's API key. A new token can be requested if the link expires.
+session, with 5 minutes for each step by default. It never sees the client's API key. A new token can be requested if the link expires.
 
 **8. No silent downgrade.** When a TSA is down, B-T and higher jobs wait (with a circuit breaker per TSA
-profile) instead of falling back to B-B. B-B jobs keep running. After 24 hours of waiting a job fails, with an
-alert after 15 minutes. A document that silently lacks its timestamp is worse than a late one.
+profile) instead of falling back to B-B. B-B jobs keep running. After 24 hours of waiting a job fails; the
+suggested alert rule fires after 15 minutes. A document that silently lacks its timestamp is worse than a late one.
 
 **9. TSA profiles per key.** Each seal names its timestamp provider. One provider going down stops only the
 jobs that depend on it.
 
-**10. Results expire.** The service gives every result an expiry date, and the web application deletes files
-after 24 hours. Neither is meant to be an archive. Renewing B-LTA timestamps belongs to the system that archives
+**10. Results are not kept.** Both the service and the web application delete finished files after 24 hours by
+default. Neither is meant to be an archive. Renewing B-LTA timestamps belongs to the system that archives
 the documents.
 
 ## Pitfalls worth knowing
@@ -324,23 +367,23 @@ All jobs succeeded on the first attempt. Most of the time goes into processing 1
 into the TSA. At this rate the home server would sign about 80,000 such documents a day at B-LTA; 100,000 or
 more needs a stronger machine, such as the desktop above.
 
-On real trust services the TSA's response time and the contract's request limit decide the throughput, not
-the CPU.
+For small documents on real trust services, the TSA's response time and the contract's request limit decide the
+throughput. For large documents the CPU and the disk matter as well.
 
 ## Security
 
 - **API keys** are stored as SHA-256 hashes and compared in constant time. Each client may use only the keys
   configured for it.
-- **TLS everywhere.** The web application pins the service's certificate. The service reloads its certificate
-  when the file changes.
+- **TLS between the parts.** The web application can be given the service's own certificate to trust, so a
+  self-signed one works without turning off validation. The service reloads its certificate when the file changes.
 - **The approval endpoints** use per-job tokens instead of API keys. The Bridge accepts only the services listed
   in its settings, so a crafted link cannot make it send signatures elsewhere.
 - **Expected signer.** The certificate is checked before anything is signed, and every signature value is
   verified before the document is built.
 - **Callbacks** are signed with HMAC. Their addresses come from configuration, never from a request, so the
   callback cannot be turned into a request forgery tool.
-- **Web application:** antiforgery tokens, a strict Content Security Policy (no inline scripts), and forwarded
-  headers trusted only from the configured proxy network. Error details stay in the log; users see a generic
+- **Web application:** antiforgery tokens, a Content Security Policy without inline scripts (set at the reverse
+  proxy), and forwarded headers trusted only from the configured proxy network. Error details stay in the log; users see a generic
   message.
 - **Audit:** both the service and the web application log who signed what, with document hashes.
 
@@ -349,7 +392,7 @@ the CPU.
 ### Docker
 
 Both applications ship as Docker images with Compose files. The service image includes SoftHSM for tests. The
-demo installation runs on a small home server (Intel N4120, 8 GB): the service on its own port with its own TLS
+demo installation runs on the home server from the measurements (Intel Celeron N4120, 8 GB): the service on its own port with its own TLS
 certificate, the web application behind a reverse proxy. The service can also run as a Windows service.
 
 ### Kubernetes
@@ -359,8 +402,9 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 - **One replica works as is:** the Docker image with a persistent volume for the job files and a managed
   PostgreSQL. Configuration goes into a ConfigMap and secrets into a Secret as environment variables.
 - **More replicas** need one shared volume for job files (ReadWriteMany, e.g. NFS or a cloud file share). The
-  queue, leases, long polling and database migrations already work across instances. Without ReadWriteMany
-  storage, the file layer would move to object storage, which is a contained change.
+  queue, leases, long polling and database migrations already work across instances. Approval sessions do not:
+  they live in the instance that opened them, so personal signing needs one replica or routing to that instance.
+  Without ReadWriteMany storage, the file layer would move to object storage, which is a contained change.
 - **Keys:** PKCS#12 from a Secret, or a network HSM with its client library in the image. The Windows store key
   source does not apply.
 - **Probes:** health endpoints are on the management port. A startup probe needs a generous limit, because
@@ -374,12 +418,14 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 
 ## Limitations and next steps
 
+- Seals requested by AI agents are [in development](#in-development-seals-requested-by-ai-agents).
+- Signing with a real smart card has not been tried.
 - Only test certificates have been used. A production setup needs a qualified seal in a QSCD (HSM or remote
   seal) and a TSA contract.
 - The OCSP/CRL cache is per instance. A shared cache would reduce revocation requests with many replicas.
 - Archive timestamp renewal for B-LTA documents is left to the archiving system.
-- Throughput was measured with mock trust services and on desktop hardware. A run against a real TSA under
-  contract, on server hardware, is still to be done.
+- Throughput was measured with mock trust services, on a laptop, a desktop and a home server. Only short runs
+  used a public test TSA. A run against a TSA under contract, on server hardware, is still to be done.
 - The Bridge is Windows only. Smart card signing on macOS or Linux would need another local program.
 
 ## Technology

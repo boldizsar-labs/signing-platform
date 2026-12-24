@@ -14,7 +14,7 @@ is not public, and the request and response fields below are the main ones, not 
   and anything that needs a person's approval go through jobs.
 - Levels in the path: `b-b`, `b-t`, `b-lt`, `b-lta`.
 - Errors are plain text with a fitting status code, e.g. `400` for a bad request, `403` for a key the client may
-  not use, `409` for a result that is not ready yet, `410` for an expired result, `413` for a file over the limit.
+  not use, `409` for a result that is not ready yet, `410` for a result file that is no longer available, `413` for a file over the limit.
 
 ## Endpoints
 
@@ -48,6 +48,7 @@ Paths in the table leave out the `/api/v1` prefix.
 | `On-Behalf-Of` | The end user the client acts for, recorded in the audit log |
 | `Expected-Signer` | `sha256:<certificate hash>` or `serialNumber:<id>`: the job fails unless this certificate signs |
 | `Signature-Appearance` | Visible signature: a template name, or `none` |
+| `Tsa-Profile` | Which timestamp provider to use, for operations without a key (extension, document timestamp) |
 | `Clause`, `Clause-Name`, `Clause-Mode` | A certification clause added to the PDF before signing, as an attachment or an annotation (Base64 UTF-8 text) |
 
 ## A job from start to end
@@ -136,7 +137,7 @@ stateDiagram-v2
     RUNNING --> QUEUED: retry (TSA down, lease lost)
     RUNNING --> FAILED: permanent error
     QUEUED --> FAILED: still waiting after 24 h
-    DONE --> [*]: result expires
+    DONE --> [*]: deleted after the retention time
     FAILED --> [*]
 ```
 
@@ -171,7 +172,7 @@ submission response carries a one-time token:
 ```json
 "approval": {
   "phase": "CERTIFICATE",
-  "expiresAt": "2026-12-12T09:24:03Z",
+  "expiresAt": "2026-12-12T09:19:03Z",
   "token": "..."
 }
 ```
@@ -189,6 +190,24 @@ The client passes the token to the local signing program, which then uses the ap
 Between the certificate and the signatures the service checks the signer against `Expected-Signer`, prepares the
 documents and computes the digests. After the signatures arrive it verifies each value against the certificate,
 then the job goes on like any other: timestamp, revocation data, `DONE`.
+
+## Agent requests (in development)
+
+The optional `sign-agent` module lets an AI agent request a seal within configured rules. The
+[README](README.md#in-development-seals-requested-by-ai-agents) describes the idea and what is still missing. These
+endpoints may change.
+
+| Method and path | Caller | Purpose |
+|---|---|---|
+| `POST /agent/seal` | Agent (`Authorization: Bearer`) | Request a seal (multipart: the PDF and a JSON request with document type, amount, currency and key) |
+| `GET /agent/seal/{id}?wait=30`, `GET /agent/seal/{id}/result` | Agent | Status with long polling, and the sealed PDF |
+| `GET /agent/mandates/{hash}` | Agent | The mandate record of its own request |
+| `GET /mandates/{hash}` | Client (`X-Api-Key`) | Any mandate record of the client |
+| `GET /agent-approvals`, `GET /agent-approvals/{id}/document` | Client | Requests waiting for approval, and the document |
+| `POST /agent-approvals/{id}` | Client | The decision: `approve` or `deny`, and who made it |
+
+A request is `ALLOWED`, `AWAITING_APPROVAL` or `DENIED`, with a reason if denied. While it waits, its job is in an
+additional state, `HELD`. An `agent.approval_pending` callback can tell the client about a new one.
 
 ## Validation
 
