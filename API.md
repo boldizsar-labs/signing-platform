@@ -5,7 +5,8 @@ is not public, and the request and response fields below are the main ones, not 
 
 ## Basics
 
-- Every endpoint is under `/api/v1` and needs HTTPS.
+- Every endpoint is under `/api/v1`. HTTPS is a setting of the service: without a certificate it runs on plain HTTP,
+  which is only suitable for local tests, because the API key goes in a header.
 - Clients authenticate with an `X-Api-Key` header. Each client may use only the keys configured for it.
   The approval endpoints are the exception: they take a one-time `Sign-Token` instead (see
   [Personal signatures](#personal-signatures)).
@@ -24,10 +25,12 @@ is not public, and the request and response fields below are the main ones, not 
 | `POST /jobs/pades/{level}` | Sign a PDF (body: the PDF) |
 | `POST /jobs/pades/{level}/path` | Sign a PDF on shared storage (body: input and output path) |
 | `POST /jobs/{family}/{level}` | Sign in another format: `cades`, `xades`, `jades`, `asic-s`, `asic-e` (body or multipart) |
-| `POST /jobs/{family}/{level}/digest` | Sign digests only: the document never leaves the client |
+| `POST /jobs/{family}/{level}/digest` | Sign digests only: the document never leaves the client (`cades`, `xades`, `jades`) |
 | `POST /jobs/{family}/{level}/countersign` | Countersign an existing signature |
-| `POST /jobs/{family}/{level}/extend` | Extend existing signatures, e.g. B-T to B-LTA |
-| `POST /jobs/pades/timestamp` | Add a document timestamp |
+| `POST /jobs/{family}/{level}/extend` | Extend existing signatures, e.g. B-T to B-LTA (also `pades`) |
+| `POST /jobs/pades/timestamp` | Add a document timestamp to a PDF |
+| `POST /jobs/{family}/timestamp` | Create a timestamped container, without a signature (`asic-s`, `asic-e`) |
+| `POST /jobs/timestamp/digest` | Timestamp a digest: the result is a timestamp token |
 | `POST /jobs/pades/{level}/batch` | Many PDFs in one multipart request, one job each |
 | `POST /jobs/pades/{level}/path-batch` | The same with paths on shared storage |
 | `GET /jobs/{id}?wait=30` | Job status, with long polling |
@@ -138,8 +141,11 @@ stateDiagram-v2
     RUNNING --> FAILED: permanent error
     QUEUED --> FAILED: still waiting after 24 h
     DONE --> [*]: deleted after the retention time
-    FAILED --> [*]
+    FAILED --> [*]: deleted after the retention time
 ```
+
+The client can also delete a job in any state except `RUNNING`, where the answer is `409`. Deleting an unfinished job
+cancels it. While a job waits for an approval it shares with others, only the whole batch can be deleted.
 
 A batch is `OPEN` while any of its jobs is unfinished and `DONE` after that, with the number of jobs per status.
 
@@ -214,7 +220,7 @@ Content-Type: application/pdf
     "signer": {"name": "Example Ltd. seal", "serialNumber": "...", "notAfter": "..."},
     "bestSignatureTime": "2026-12-12T09:14:04Z",
     "timestamps": [{"type": "SIGNATURE_TIMESTAMP", "qualification": "QTSA"},
-                   {"type": "ARCHIVE_TIMESTAMP", "qualification": "QTSA"}],
+                   {"type": "DOCUMENT_TIMESTAMP", "qualification": "QTSA"}],
     "expiresAt": "2029-03-01T00:00:00Z",
     "pdf": {"coversWholeDocument": true, "modificationsDetected": false},
     "errors": [], "warnings": []
