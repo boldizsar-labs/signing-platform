@@ -5,11 +5,13 @@ A self-hosted electronic signature platform built on the EU DSS library. It has 
 - **sign-service** (Java 21, Spring Boot, EU DSS): a REST service that seals documents with organisation keys
   and coordinates personal qualified signatures. It handles PAdES, XAdES, CAdES, JAdES and ASiC at levels B-B to
   B-LTA, and it validates and extends signatures.
-- **[Direct Signer](https://github.com/boldizsar-labs/signing-web)** (ASP.NET Core 9, Razor Pages): a web application where staff upload documents and seal or sign
+- **[Direct Signer](https://github.com/boldizsar-labs/signing-web)** (ASP.NET Core 10, Razor Pages): a web application where staff upload documents and seal or sign
   them. It is the first client of the service.
-- **[Direct Signer Bridge](https://github.com/boldizsar-labs/signing-bridge)** (.NET 9, Windows Forms): a small local program. It signs the service's digests with
+- **[Direct Signer Bridge](https://github.com/boldizsar-labs/signing-bridge)** (.NET 10, Windows Forms): a small local program. It signs the service's digests with
   the user's own qualified key. It was tried with a mobile remote key; smart cards use the same Windows interface
   but have not been tried yet.
+
+A small [MCP server](MCP.md) also lets AI models check signatures through the service. It is read-only.
 
 This is a portfolio project. It runs on a home server with public test certificates from Microsec (e-Szignó), a
 Hungarian qualified trust service provider. It is not in production, but it was designed with
@@ -27,6 +29,7 @@ assistance.
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [API overview](API.md) (separate page)
+- [Signature checking for AI models](MCP.md) (separate page)
 - [Key decisions](#key-decisions)
 - [Pitfalls worth knowing](#pitfalls-worth-knowing)
 - [Measurements](#measurements)
@@ -91,6 +94,14 @@ no key management, no API security and no user workflow. This project builds tho
 - Signs digests through CNG. This works with the Microsec key storage provider, which asks for approval on
   the phone. Smart cards should work the same way, but this has not been tried yet.
 - The Bridge never receives the document, only its digest.
+
+### Signature checking for AI models (MCP server)
+
+- A local program with two read-only tools: one checks a file, the other scans a folder for signature problems.
+- The model gets a short report: verdict, signers, claimed and proven time, and until when the signature can be
+  verified. The document's content does not go through the model.
+- It reads only the folders the user allowed, and its API key cannot be used to sign.
+- Details, examples and design decisions are in [MCP.md](MCP.md).
 
 ## Screenshots
 
@@ -229,6 +240,10 @@ jobs that depend on it.
 default. Neither is meant to be an archive. Renewing B-LTA timestamps belongs to the system that archives
 the documents.
 
+**11. AI models get checking, not signing.** The [MCP server](MCP.md) only validates, and the service would refuse to
+sign for it, because its API key has no signing key assigned. A signing tool was the alternative, but who may ask
+for a seal has to be decided in the business system.
+
 ## Pitfalls worth knowing
 
 Problems that cost time, in case they save someone else's.
@@ -254,9 +269,16 @@ Problems that cost time, in case they save someone else's.
 - **The Microsec key storage provider asks for approval per signature**, not per batch. Signing three documents
   means three approvals on the phone.
 
+- **A DSS update can change when signatures expire.** The default policy of DSS 6.5.1 accepted RSA keys of
+  1900-2999 bits until the start of 2027, that of 6.5.2 until the start of 2029. The expiry the service reports for the
+  same RSA 2048 signature moved with it. Stored expiry dates should be recalculated after an update.
+- **A skipped test looks like a passing one.** After the same update one expiry test no longer applied, because its
+  test certificates expired before the new date, and it was skipped without a failure. The number of skipped tests is
+  worth checking after every update.
+
 ## Measurements
 
-The measurements were made on ordinary hardware, not on servers:
+The measurements were made with DSS 6.5.1, on ordinary hardware, not on servers:
 
 | Machine | CPU | Memory, disk |
 |---|---|---|
@@ -394,7 +416,8 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 | Part | Stack |
 |---|---|
 | sign-service | Java 21, Spring Boot 4, EU DSS 6.5, PostgreSQL 18, Flyway, Micrometer/Prometheus, SoftHSM2 for tests |
-| Direct Signer | .NET 9, ASP.NET Core Razor Pages, EF Core with Npgsql, ASP.NET Core Identity |
-| Bridge | .NET 9, Windows Forms, CNG, single-file executable |
+| Direct Signer | .NET 10, ASP.NET Core Razor Pages, EF Core with Npgsql, ASP.NET Core Identity |
+| Bridge | .NET 10, Windows Forms, CNG, single-file executable |
 | Clients | C# client library with a sample program |
+| MCP server | .NET 10, C# MCP SDK, stdio transport |
 | Deployment | Docker Compose, Caddy reverse proxy, WinSW for the Windows service |

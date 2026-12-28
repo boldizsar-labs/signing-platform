@@ -44,7 +44,7 @@ Paths in the table leave out the `/api/v1` prefix.
 | Header | Meaning |
 |---|---|
 | `Idempotency-Key` | Required on job submission. Repeating the same request returns the existing job with `200` instead of creating a new one |
-| `Signing-Key` | Which of the client's keys to use; the client's default if absent |
+| `Signing-Key` | Which of the client's keys to use. It may be left out only if the service has a single key; otherwise the request fails with `400` |
 | `On-Behalf-Of` | The end user the client acts for, recorded in the audit log |
 | `Expected-Signer` | `sha256:<certificate hash>` or `serialNumber:<id>`: the job fails unless this certificate signs |
 | `Signature-Appearance` | Visible signature: a template name, or `none` |
