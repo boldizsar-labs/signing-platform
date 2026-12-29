@@ -324,8 +324,9 @@ The service was not deployed to Kubernetes, but it was designed for more than on
 - **One replica works as is:** the Docker image with a persistent volume for the job files and a managed
   PostgreSQL. Configuration goes into a ConfigMap and secrets into a Secret as environment variables.
 - **More replicas** need one shared volume for job files (ReadWriteMany, e.g. NFS or a cloud file share). The
-  queue, leases, long polling and database migrations already work across instances. Approval sessions do not:
-  they live in the instance that opened them, so personal signing needs one replica or routing to that instance.
+  queue, leases, long polling and database migrations already work across instances. The Bridge can call any
+  instance during a personal signature, because the session is in the database. But only the instance that opened the
+  session follows it: if that instance stops before the user approves, the job fails and has to be submitted again.
   Without ReadWriteMany storage, the file layer would move to object storage, which is a contained change.
 - **Keys:** PKCS#12 from a Secret, or a network HSM with its client library in the image. The Windows store key
   source does not apply.
