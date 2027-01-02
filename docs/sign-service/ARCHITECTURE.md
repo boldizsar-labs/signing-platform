@@ -1,13 +1,13 @@
 # sign-service architecture
 
-How the service is built inside, and what happens to a request. The [README](README.md#architecture) shows where the
+How the service is built inside, and what happens to a request. The [README](../../README.md#architecture) shows where the
 service sits in the whole system, and [API.md](API.md) describes the endpoints. The numbers are the default settings.
 
 ## Inside the service
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/internals-dark.svg">
-  <img src="images/diagrams/internals-light.svg" alt="Inside sign-service: the REST API leads to the approval watcher, the job queue, synchronous signing and validation. The signing core calls the seal keys, the TSA and OCSP or CRL. Jobs and audit entries are in PostgreSQL, documents are in files.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../images/diagrams/internals-dark.svg">
+  <img src="../../images/diagrams/internals-light.svg" alt="Inside sign-service: the REST API leads to the approval watcher, the job queue, synchronous signing and validation. The signing core calls the seal keys, the TSA and OCSP or CRL. Jobs and audit entries are in PostgreSQL, documents are in files.">
 </picture>
 
 Everything in the blue frame runs in one process. Dashed boxes are outside it.
@@ -25,8 +25,8 @@ Everything in the blue frame runs in one process. Dashed boxes are outside it.
 The diagram follows a PDF signature. The other formats take the same path, with their own checks.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/request-flow-dark.svg">
-  <img src="images/diagrams/request-flow-light.svg" alt="Flowchart of a PDF signing request. After the checks it is signed while the caller waits, or it becomes a job. If a person holds the key, the job waits for approval before it is queued. A temporary error puts the job back into the queue, any other error ends in FAILED. The client is told about the result by callback or long polling.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../images/diagrams/request-flow-dark.svg">
+  <img src="../../images/diagrams/request-flow-light.svg" alt="Flowchart of a PDF signing request. After the checks it is signed while the caller waits, or it becomes a job. If a person holds the key, the job waits for approval before it is queued. A temporary error puts the job back into the queue, any other error ends in FAILED. The client is told about the result by callback or long polling.">
 </picture>
 
 - A key held by a person works only with jobs. A synchronous request with such a key gets `400`.
@@ -38,8 +38,8 @@ The diagram follows a PDF signature. The other formats take the same path, with 
 ## What each level adds
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/signature-levels-dark.svg">
-  <img src="images/diagrams/signature-levels-light.svg" alt="Signing steps: prepare, sign, timestamp, revocation data, archive timestamp, integrity check. B-B ends after signing, B-T after the timestamp, B-LT after the revocation data and B-LTA after the archive timestamp.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../images/diagrams/signature-levels-dark.svg">
+  <img src="../../images/diagrams/signature-levels-light.svg" alt="Signing steps: prepare, sign, timestamp, revocation data, archive timestamp, integrity check. B-B ends after signing, B-T after the timestamp, B-LT after the revocation data and B-LTA after the archive timestamp.">
 </picture>
 
 B-B needs only the key. B-T also needs the TSA, B-LT and B-LTA need the TSA and the revocation services. The integrity

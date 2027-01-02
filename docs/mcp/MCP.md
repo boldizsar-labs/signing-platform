@@ -5,7 +5,7 @@
 server. It sends the files to sign-service and turns the validation result into a short, structured answer.
 
 It only checks. It cannot sign, extend or change a document. Sealing documents issued by AI agents is a separate
-topic, and only a [possible direction](README.md#limitations-and-next-steps).
+topic, and only a [possible direction](../../README.md#limitations-and-next-steps).
 
 The source is in the private sign-service repository.
 
@@ -23,8 +23,8 @@ The model picks the tool, reads the answer and explains it. The verdict itself a
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/mcp-server-dark.svg">
-  <img src="images/diagrams/mcp-server-light.svg" alt="The user asks the MCP client. The model passes a path to sign-mcp on the user's computer, which reads the file from an allowed folder and sends it to sign-service with an API key that has no signing keys. Only a short report returns to the model.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../images/diagrams/mcp-server-dark.svg">
+  <img src="../../images/diagrams/mcp-server-light.svg" alt="The user asks the MCP client. The model passes a path to sign-mcp on the user's computer, which reads the file from an allowed folder and sends it to sign-service with an API key that has no signing keys. Only a short report returns to the model.">
 </picture>
 
 The model passes a path, not a document. The program reads the file and sends it to sign-service, and the model gets

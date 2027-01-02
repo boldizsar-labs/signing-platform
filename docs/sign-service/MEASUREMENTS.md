@@ -1,6 +1,6 @@
 # Measurements
 
-Throughput and latency of sign-service, the service described in the [README](README.md).
+Throughput and latency of sign-service, the service described in the [README](../../README.md).
 
 ## Machines
 

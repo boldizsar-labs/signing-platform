@@ -130,8 +130,8 @@ Repr-Digest: sha-256=:nB...BK:=
 ## Job states
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/job-states-dark.svg">
-  <img src="images/diagrams/job-states-light.svg" alt="Job states. A job starts as QUEUED, or as AWAITING_APPROVAL if the key needs a person, and is queued once the signer approved. A worker takes it to RUNNING, then it ends as DONE or FAILED. A retry puts it back to QUEUED. Rejection, a wrong signer, expiry or 24 hours of waiting end in FAILED.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../images/diagrams/job-states-dark.svg">
+  <img src="../../images/diagrams/job-states-light.svg" alt="Job states. A job starts as QUEUED, or as AWAITING_APPROVAL if the key needs a person, and is queued once the signer approved. A worker takes it to RUNNING, then it ends as DONE or FAILED. A retry puts it back to QUEUED. Rejection, a wrong signer, expiry or 24 hours of waiting end in FAILED.">
 </picture>
 
 The client can also delete a job in any state except `RUNNING`, where the answer is `409`. Deleting an unfinished job

@@ -11,7 +11,7 @@ A self-hosted electronic signature platform built on the EU DSS library. It has 
   the user's own qualified key. It was tried with a mobile remote key; smart cards use the same Windows interface
   but have not been tried yet.
 
-A small [MCP server](MCP.md) also lets AI models check signatures through the service. It is read-only.
+A small [MCP server](docs/mcp/MCP.md) also lets AI models check signatures through the service. It is read-only.
 
 This is a portfolio project. It runs on a home server with public test certificates from Microsec (e-Szignó), a
 Hungarian qualified trust service provider. It is not in production, but it was designed with
@@ -28,16 +28,19 @@ assistance.
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
-- [Inside the service](ARCHITECTURE.md) (separate page)
-- [API overview](API.md) (separate page)
-- [Signature checking for AI models](MCP.md) (separate page)
 - [Key decisions](#key-decisions)
 - [Pitfalls worth knowing](#pitfalls-worth-knowing)
-- [Measurements](#measurements) (details on a [separate page](MEASUREMENTS.md))
+- [Measurements](#measurements)
 - [Security](#security)
 - [Deployment](#deployment)
 - [Limitations and next steps](#limitations-and-next-steps)
 - [Technology](#technology)
+
+Separate pages:
+
+- sign-service: [architecture](docs/sign-service/ARCHITECTURE.md), [API overview](docs/sign-service/API.md),
+  [measurements](docs/sign-service/MEASUREMENTS.md)
+- MCP server: [signature checking for AI models](docs/mcp/MCP.md)
 
 ## Background
 
@@ -102,7 +105,7 @@ no key management, no API security and no user workflow. This project builds tho
 - The model gets a short report: verdict, signers, claimed and proven time, and until when the signature can be
   verified. The document's content does not go through the model.
 - It reads only the folders the user allowed, and its API key cannot be used to sign.
-- Details, examples and design decisions are in [MCP.md](MCP.md).
+- Details, examples and design decisions are on the [MCP page](docs/mcp/MCP.md).
 
 ## Screenshots
 
@@ -126,8 +129,8 @@ validation result notes that the chain does not reach a trusted list.
 
 **sign-service** is one process: REST API and signing workers share a PostgreSQL job queue. Workers take jobs
 with `FOR UPDATE SKIP LOCKED`, so several instances can share one database. Documents are stored as files, and
-the queue holds only references and hashes. The REST API is summarised in [API.md](API.md), and
-[ARCHITECTURE.md](ARCHITECTURE.md) shows the inside of the service and the full path of a request.
+the queue holds only references and hashes. The REST API is summarised in the [API overview](docs/sign-service/API.md), and
+the [architecture page](docs/sign-service/ARCHITECTURE.md) shows the inside of the service and the full path of a request.
 
 **Direct Signer** never signs anything itself. It keeps users, sessions and the files of the last 24 hours, and
 sends work to the service with its API key. The Bridge reaches the service's approval endpoints through the web
@@ -189,7 +192,7 @@ jobs that depend on it.
 default. Neither is meant to be an archive. Renewing B-LTA timestamps belongs to the system that archives
 the documents.
 
-**11. AI models get checking, not signing.** The [MCP server](MCP.md) only validates, and the service would refuse to
+**11. AI models get checking, not signing.** The [MCP server](docs/mcp/MCP.md) only validates, and the service would refuse to
 sign for it, because its API key has no signing key assigned. A signing tool was the alternative, but who may ask
 for a seal has to be decided in the business system.
 
@@ -239,7 +242,7 @@ B-LTA jobs on a blank one-page PDF, with a mock TSA and OCSP, on ordinary hardwa
 Larger documents are slower: with 10 MB scanned pages and a real test TSA, the home server would reach an estimated
 80,000 B-LTA signatures a day. In production the request limit of the TSA contract matters as well.
 
-The methods, the large file results and the runs with a real test TSA are in [MEASUREMENTS.md](MEASUREMENTS.md).
+The methods, the large file results and the runs with a real test TSA are on the [measurements page](docs/sign-service/MEASUREMENTS.md).
 
 ## Security
 
