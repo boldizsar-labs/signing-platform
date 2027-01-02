@@ -4,13 +4,38 @@ Throughput and latency of sign-service, the service described in the [README](..
 
 ## Machines
 
-The measurements were made with DSS 6.5.1, on ordinary hardware, not on servers:
+The measurements were made with DSS 6.5.1 unless noted, on ordinary hardware, not on servers:
 
 | Machine | CPU | Memory, disk |
 |---|---|---|
 | Laptop | Intel Core i7-8550U, 4 cores, 8 threads (2017, 15 W mobile CPU) | 16 GB, SATA SSD, Windows 11 |
 | Desktop | AMD Ryzen 5 5500, 6 cores, 12 threads | 16 GB, SATA SSD, Debian 13, Docker |
 | Home server | Intel Celeron N4120, 4 cores (low-power) | 8 GB, SATA SSD, Debian 13, Docker (demo installation) |
+
+## One signature, end to end
+
+How long a caller waits for one signature: upload, signing, timestamp, OCSP and download of the signed PDF. Measured
+on 30 December 2026 with DSS 6.5.2, one synchronous request at a time, with [FreeTSA](https://freetsa.org) and the
+public test OCSP of e-Szignó. Median, with the fastest and slowest run in brackets:
+
+| PDF | Level | Home server | Laptop | Desktop | TSA share |
+|---|---|---|---|---|---|
+| 100 KB | B-T | 0.31 s (0.27-2.73) | 0.27 s (0.25-0.40) | 0.25 s (0.22-0.26) | 0.2 s |
+| 100 KB | B-LTA | 0.57 s (0.55-2.05) | 0.52 s (0.50-0.53) | 0.51 s (0.50-0.51) | 0.4 s |
+| 10 MB | B-T | 0.95 s (0.91-0.97) | 1.02 s (0.86-1.19) | 0.46 s (0.43-0.50) | 0.2 s |
+| 10 MB | B-LTA | 2.46 s (2.33-2.49) | 3.06 s (2.71-3.49) | 1.01 s (1.00-1.73) | 0.4 s |
+| 100 MB | B-T | 15.6 s (13.2-27.1) | 5.6 s (5.1-9.4) | 2.6 s (2.3-2.9) | 0.2 s |
+| 100 MB | B-LTA | 37.3 s (25.3-46.6) | 19.4 s (19.0-19.7) | 7.2 s (6.6-8.0) | 0.4 s |
+
+- For a small PDF the TSA takes most of the time and the machine hardly matters. For a large one it is the opposite.
+- After a minute without requests, a 100 KB B-LTA signature takes about 1.6 s: the TSA connection has to be opened
+  again, and the cached OCSP response has expired.
+- The values come from 10 runs at 100 KB and 5 at the other sizes, after a warm-up. The client ran on the measured
+  machine over plain HTTP, so network and TLS time are not included.
+- FreeTSA accepts one request per second from an address. A local proxy spaced the requests, and its waiting time was
+  subtracted. This is why the run says nothing about throughput.
+- Two requests on the home server got `503` and are not in the table. One was an error of the TSA, the cause of the
+  other was not investigated.
 
 ## First measurements on the laptop
 

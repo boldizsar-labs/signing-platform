@@ -11,6 +11,11 @@ A self-hosted electronic signature platform built on the EU DSS library. It has 
   the user's own qualified key. It was tried with a mobile remote key; smart cards use the same Windows interface
   but have not been tried yet.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/system-dark.svg">
+  <img src="images/diagrams/system-light.svg" alt="The browser and the Bridge reach the Direct Signer web application through a reverse proxy. Direct Signer and other clients call sign-service over HTTPS with an API key. sign-service uses PostgreSQL, job files, seal keys, and the TSA, OCSP, CRL and EU trusted list services.">
+</picture>
+
 A small [MCP server](docs/mcp/MCP.md) also lets AI models check signatures through the service. It is read-only.
 
 This is a portfolio project. It runs on a home server with public test certificates from Microsec (e-Szignó), a
@@ -31,6 +36,7 @@ assistance.
 - [Key decisions](#key-decisions)
 - [Pitfalls worth knowing](#pitfalls-worth-knowing)
 - [Measurements](#measurements)
+- [Testing](#testing)
 - [Security](#security)
 - [Deployment](#deployment)
 - [Limitations and next steps](#limitations-and-next-steps)
@@ -71,7 +77,7 @@ no key management, no API security and no user workflow. This project builds tho
 | Formats | PAdES, XAdES, CAdES, JAdES, ASiC-S, ASiC-E |
 | Levels | B-B, B-T, B-LT, B-LTA |
 | Operations | Sign, parallel signature, countersignature, extension of existing signatures, document timestamp, signing a digest only (the document never leaves the client) |
-| Keys | Windows certificate store, PKCS#12 file, PKCS#11 token or HSM. As a plugin: keys on the user's computer (client-side keys) |
+| Keys | Windows certificate store, PKCS#12 file, PKCS#11 token or HSM, keys on the user's computer (client-side keys). Further types can be added as plugins |
 | Approval | Keys that need a person's approval: the job waits in `AWAITING_APPROVAL` until the signer approves or the approval expires |
 | Validation | Simple JSON result, or the full DSS reports (detailed, diagnostic, ETSI). EU trusted lists are loaded and checked |
 | PDF extras | Visible signature from templates, placed on the first free spot of a grid. Certification clause as an attachment or an annotation |
@@ -122,10 +128,8 @@ validation result notes that the chain does not reach a trusted list.
 
 ## Architecture
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/system-dark.svg">
-  <img src="images/diagrams/system-light.svg" alt="The browser and the Bridge reach the Direct Signer web application through a reverse proxy. Direct Signer and other clients call sign-service over HTTPS with an API key. sign-service uses PostgreSQL, job files, seal keys, and the TSA, OCSP, CRL and EU trusted list services.">
-</picture>
+The [diagram at the top](#signing-service-and-direct-signer-design-and-lessons-learned) shows the parts and how they
+connect.
 
 **sign-service** is one process: REST API and signing workers share a PostgreSQL job queue. Workers take jobs
 with `FOR UPDATE SKIP LOCKED`, so several instances can share one database. Documents are stored as files, and
@@ -239,10 +243,25 @@ B-LTA jobs on a blank one-page PDF, with a mock TSA and OCSP, on ordinary hardwa
 | Laptop (i7-8550U) | 8 | 18.8 | about 68,000 |
 | Desktop (Ryzen 5 5500) | 12 | 63.8 | about 230,000 |
 
-Larger documents are slower: with 10 MB scanned pages and a real test TSA, the home server would reach an estimated
+One B-LTA signature on a 100 KB PDF takes 0.5 to 0.6 seconds from request to response on all three machines, with a
+public TSA and a test OCSP service. Larger documents are slower: with 10 MB scanned pages and a real test TSA, the home server would reach an estimated
 80,000 B-LTA signatures a day. In production the request limit of the TSA contract matters as well.
 
 The methods, the large file results and the runs with a real test TSA are on the [measurements page](docs/sign-service/MEASUREMENTS.md).
+
+## Testing
+
+sign-service has more than 200 automated tests. Most of the API tests start the whole application with a real PostgreSQL
+database, and use a local TSA and test keys. They run on the development machine, there is no CI yet.
+
+- **Crashes and retries:** a job whose lease expired is queued again, and the late result of the old attempt is dropped.
+- **Outages:** in a load test, the TSA was down for 180 seconds while 600 jobs were waiting. All of them finished.
+- **Personal signatures:** a rejection or a wrong signer fails the job.
+- **Trust:** a tampered EU list of trusted lists must not add any trusted key.
+- **Load:** 2,000 jobs through the full service, on three machines. See [Measurements](#measurements).
+
+The integrity check is not only a test: it runs on every signed file before the service releases it. The web application
+and the Bridge have their own, smaller test suites.
 
 ## Security
 

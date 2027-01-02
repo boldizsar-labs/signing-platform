@@ -1,6 +1,6 @@
 # sign-service architecture
 
-How the service is built inside, and what happens to a request. The [README](../../README.md#architecture) shows where the
+How the service is built inside, and what happens to a request. The [README](../../README.md) shows where the
 service sits in the whole system, and [API.md](API.md) describes the endpoints. The numbers are the default settings.
 
 ## Inside the service

@@ -60,7 +60,7 @@ Submit a PDF for a B-LTA seal:
 
 ```http
 POST /api/v1/jobs/pades/b-lta HTTP/1.1
-Host: sign-host:8197
+Host: sign.example.com
 X-Api-Key: ...
 Idempotency-Key: edms-doc-48213-v1
 Signing-Key: org-seal
