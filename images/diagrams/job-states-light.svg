@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" color="#1f2328" role="img"><title>A job waits for approval or is queued, runs, and ends as DONE or FAILED; retries put it back into the queue</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#1f2328}.t{font-weight:600}.s{font-size:13px;fill:#59636e}.r{fill:#c1121f;font-size:13px}.b{fill:#0b4f8a}.inv{fill:#ffffff}.halo{font-size:13px;paint-order:stroke;stroke:#ffffff;stroke-width:5px}.box{fill:#ffffff;stroke:#1f2328;stroke-width:1.5}.core{fill:#0b4f8a;stroke:#0b4f8a}.ext{fill:#ffffff;stroke:#59636e;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#ffffff;stroke:#c1121f;stroke-width:2}.zone{fill:#eaf2f9;stroke:#0b4f8a;stroke-width:1.5}.bar,.dot{fill:#0b4f8a}.life{stroke:#d1d9e0;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#1f2328;stroke-width:1.7}.wr{stroke:#c1121f;stroke-dasharray:6 4}.wb{stroke:#0b4f8a;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b4f8a"/></marker></defs>
+<circle cx="40" cy="245" r="8" fill="currentColor"/>
+<path d="M48 245H168" class="w" marker-end="url(#w)"/>
+<text x="104" y="236" class="s" text-anchor="middle">submitted</text>
+<path d="M40 237V75H148" class="w" marker-end="url(#w)"/>
+<text x="50" y="160" class="s" text-anchor="start">key needs</text>
+<text x="50" y="178" class="s" text-anchor="start">a person</text>
+<rect x="150" y="50" width="220" height="50" rx="25" class="box"/>
+<text x="260" y="80" class="t " text-anchor="middle">AWAITING_APPROVAL</text>
+<path d="M260 100V218" class="w" marker-end="url(#w)"/>
+<text x="272" y="150" class="s" text-anchor="start">signer</text>
+<text x="272" y="168" class="s" text-anchor="start">approved</text>
+<rect x="170" y="220" width="180" height="50" rx="25" class="box"/>
+<text x="260" y="250" class="t " text-anchor="middle">QUEUED</text>
+<path d="M350 245H498" class="w" marker-end="url(#w)"/>
+<text x="424" y="266" class="s" text-anchor="middle">a worker takes it</text>
+<rect x="500" y="220" width="180" height="50" rx="25" class="core"/>
+<text x="590" y="250" class="t inv" text-anchor="middle">RUNNING</text>
+<path d="M590 220V180H320V218" class="wr" marker-end="url(#wr)"/>
+<text x="455" y="170" class="r" text-anchor="middle">retry: TSA down, lease lost</text>
+<rect x="780" y="130" width="160" height="56" rx="28" class="box"/>
+<text x="860" y="154" class="t " text-anchor="middle">DONE</text>
+<text x="860" y="172" class="s " text-anchor="middle">kept for 24 h</text>
+<rect x="780" y="262" width="160" height="56" rx="28" class="bad"/>
+<text x="860" y="286" class="t " text-anchor="middle">FAILED</text>
+<text x="860" y="304" class="s " text-anchor="middle">kept for 24 h</text>
+<path d="M680 235H730V158H778" class="w" marker-end="url(#w)"/>
+<path d="M680 255H730V290H778" class="wr" marker-end="url(#wr)"/>
+<text x="722" y="306" class="r" text-anchor="end">permanent</text>
+<text x="722" y="324" class="r" text-anchor="end">error</text>
+<path d="M260 270V355H860V320" class="wr" marker-end="url(#wr)"/>
+<text x="460" y="346" class="r" text-anchor="middle">still waiting after 24 h</text>
+<path d="M370 75H975V290H942" class="wr" marker-end="url(#wr)"/>
+<text x="650" y="66" class="r" text-anchor="middle">rejected, wrong signer or expired</text>
+</svg>

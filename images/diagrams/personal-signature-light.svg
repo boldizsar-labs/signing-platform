@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" color="#1f2328" role="img"><title>Sequence of a personal signature between the user, the web application, sign-service, the Bridge, the key and the trust services</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#1f2328}.t{font-weight:600}.s{font-size:13px;fill:#59636e}.r{fill:#c1121f;font-size:13px}.b{fill:#0b4f8a}.inv{fill:#ffffff}.halo{font-size:13px;paint-order:stroke;stroke:#ffffff;stroke-width:5px}.box{fill:#ffffff;stroke:#1f2328;stroke-width:1.5}.core{fill:#0b4f8a;stroke:#0b4f8a}.ext{fill:#ffffff;stroke:#59636e;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#ffffff;stroke:#c1121f;stroke-width:2}.zone{fill:#eaf2f9;stroke:#0b4f8a;stroke-width:1.5}.bar,.dot{fill:#0b4f8a}.life{stroke:#d1d9e0;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#1f2328;stroke-width:1.7}.wr{stroke:#c1121f;stroke-dasharray:6 4}.wb{stroke:#0b4f8a;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b4f8a"/></marker></defs>
+<path d="M85 60V792" class="life"/>
+<rect x="11" y="8" width="148" height="52" rx="5" class="box"/>
+<text x="85" y="39" class="t " text-anchor="middle">User</text>
+<path d="M250 60V792" class="life"/>
+<rect x="176" y="8" width="148" height="52" rx="5" class="box"/>
+<text x="250" y="30" class="t " text-anchor="middle">Direct Signer</text>
+<text x="250" y="48" class="s " text-anchor="middle">web application</text>
+<path d="M415 60V792" class="life"/>
+<rect x="341" y="8" width="148" height="52" rx="5" class="core"/>
+<text x="415" y="39" class="t inv" text-anchor="middle">sign-service</text>
+<path d="M580 60V792" class="life"/>
+<rect x="506" y="8" width="148" height="52" rx="5" class="box"/>
+<text x="580" y="39" class="t " text-anchor="middle">Bridge</text>
+<path d="M745 60V792" class="life"/>
+<rect x="671" y="8" width="148" height="52" rx="5" class="box"/>
+<text x="745" y="39" class="t " text-anchor="middle">Card or KSP</text>
+<path d="M910 60V792" class="life"/>
+<rect x="836" y="8" width="148" height="52" rx="5" class="box"/>
+<text x="910" y="39" class="t " text-anchor="middle">TSA, OCSP</text>
+<circle cx="85" cy="98" r="3.5" class="dot"/>
+<path d="M85 98H248" class="wb" marker-end="url(#wb)"/>
+<text x="167.5" y="90" class="halo" text-anchor="middle">upload a document</text>
+<circle cx="250" cy="146" r="3.5" class="dot"/>
+<path d="M250 146H413" class="wb" marker-end="url(#wb)"/>
+<text x="332.5" y="138" class="halo" text-anchor="middle">submit the job</text>
+<circle cx="415" cy="194" r="3.5" class="dot"/>
+<path d="M415 194H252" class="wb" marker-end="url(#wb)"/>
+<text x="332.5" y="186" class="halo" text-anchor="middle">one-time token</text>
+<circle cx="85" cy="242" r="3.5" class="dot"/>
+<path d="M85 242H578" class="wb" marker-end="url(#wb)"/>
+<text x="332.5" y="234" class="halo" text-anchor="middle">"Start signing" opens a link with the token</text>
+<circle cx="580" cy="290" r="3.5" class="dot"/>
+<path d="M580 290H417" class="wb" marker-end="url(#wb)"/>
+<text x="497.5" y="282" class="halo" text-anchor="middle">get the request</text>
+<circle cx="580" cy="338" r="3.5" class="dot"/>
+<path d="M580 338H743" class="wb" marker-end="url(#wb)"/>
+<text x="662.5" y="330" class="halo" text-anchor="middle">find certificate</text>
+<circle cx="580" cy="386" r="3.5" class="dot"/>
+<path d="M580 386H417" class="wb" marker-end="url(#wb)"/>
+<text x="497.5" y="378" class="halo" text-anchor="middle">certificate chain</text>
+<path d="M415 422H441V444H417" class="w" marker-end="url(#w)"/>
+<text x="451" y="438" class="halo" text-anchor="start">check signer, prepare PDF, compute digests</text>
+<circle cx="415" cy="482" r="3.5" class="dot"/>
+<path d="M415 482H578" class="wb" marker-end="url(#wb)"/>
+<text x="497.5" y="474" class="halo" text-anchor="middle">digests to sign</text>
+<circle cx="580" cy="530" r="3.5" class="dot"/>
+<path d="M580 530H743" class="wb" marker-end="url(#wb)"/>
+<text x="662.5" y="522" class="halo" text-anchor="middle">sign: PIN or phone</text>
+<circle cx="580" cy="578" r="3.5" class="dot"/>
+<path d="M580 578H417" class="wb" marker-end="url(#wb)"/>
+<text x="497.5" y="570" class="halo" text-anchor="middle">signature values</text>
+<path d="M415 614H441V636H417" class="w" marker-end="url(#w)"/>
+<text x="451" y="630" class="halo" text-anchor="start">verify values against the certificate</text>
+<circle cx="415" cy="674" r="3.5" class="dot"/>
+<path d="M415 674H908" class="wb" marker-end="url(#wb)"/>
+<text x="662.5" y="666" class="halo" text-anchor="middle">timestamp, revocation data</text>
+<circle cx="415" cy="722" r="3.5" class="dot"/>
+<path d="M415 722H252" class="wb" marker-end="url(#wb)"/>
+<text x="332.5" y="714" class="halo" text-anchor="middle">DONE</text>
+<circle cx="250" cy="770" r="3.5" class="dot"/>
+<path d="M250 770H87" class="wb" marker-end="url(#wb)"/>
+<text x="167.5" y="762" class="halo" text-anchor="middle">signed files</text>
+</svg>

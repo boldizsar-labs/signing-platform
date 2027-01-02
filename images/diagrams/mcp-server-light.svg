@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" color="#1f2328" role="img"><title>The model passes a path to sign-mcp, which reads the file and sends it to sign-service; only a short report returns to the model</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#1f2328}.t{font-weight:600}.s{font-size:13px;fill:#59636e}.r{fill:#c1121f;font-size:13px}.b{fill:#0b4f8a}.inv{fill:#ffffff}.halo{font-size:13px;paint-order:stroke;stroke:#ffffff;stroke-width:5px}.box{fill:#ffffff;stroke:#1f2328;stroke-width:1.5}.core{fill:#0b4f8a;stroke:#0b4f8a}.ext{fill:#ffffff;stroke:#59636e;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#ffffff;stroke:#c1121f;stroke-width:2}.zone{fill:#eaf2f9;stroke:#0b4f8a;stroke-width:1.5}.bar,.dot{fill:#0b4f8a}.life{stroke:#d1d9e0;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#1f2328;stroke-width:1.7}.wr{stroke:#c1121f;stroke-dasharray:6 4}.wb{stroke:#0b4f8a;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b4f8a"/></marker></defs>
+<rect x="10" y="62" width="100" height="64" rx="5" class="box"/>
+<text x="60" y="99" class="t " text-anchor="middle">User</text>
+<rect x="160" y="62" width="150" height="64" rx="5" class="box"/>
+<text x="235" y="90" class="t " text-anchor="middle">MCP client</text>
+<text x="235" y="108" class="s " text-anchor="middle">with a model</text>
+<path d="M110 94H158" class="w" marker-end="url(#w)"/>
+<rect x="440" y="10" width="230" height="230" rx="8" class="zone"/>
+<text x="454" y="33" class="t b" text-anchor="start">User's computer</text>
+<rect x="470" y="62" width="170" height="64" rx="5" class="core"/>
+<text x="555" y="90" class="t inv" text-anchor="middle">sign-mcp</text>
+<text x="555" y="108" class="s inv" text-anchor="middle">read-only</text>
+<rect x="470" y="168" width="170" height="54" rx="5" class="ext"/>
+<text x="555" y="200" class="t " text-anchor="middle">Allowed folders</text>
+<path d="M555 126V166" class="w" marker-end="url(#w)"/>
+<text x="567" y="152" class="s" text-anchor="start">reads</text>
+<path d="M310 82H468" class="wb" marker-end="url(#wb)"/>
+<text x="375" y="72" class="s" text-anchor="middle">path, question</text>
+<path d="M470 108H312" class="wb" marker-end="url(#wb)"/>
+<text x="375" y="128" class="s" text-anchor="middle">short report</text>
+<rect x="840" y="62" width="150" height="64" rx="5" class="box"/>
+<text x="915" y="90" class="t " text-anchor="middle">sign-service</text>
+<text x="915" y="108" class="s " text-anchor="middle">/validate</text>
+<path d="M640 82H838" class="wb" marker-end="url(#wb)"/>
+<text x="755" y="72" class="s" text-anchor="middle">HTTPS: file, API key</text>
+<path d="M840 108H642" class="wb" marker-end="url(#wb)"/>
+<text x="755" y="128" class="s" text-anchor="middle">validation result</text>
+</svg>

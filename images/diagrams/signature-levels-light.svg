@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 325" width="1000" height="325" color="#1f2328" role="img"><title>Signing steps, and how far each level from B-B to B-LTA goes</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#1f2328}.t{font-weight:600}.s{font-size:13px;fill:#59636e}.r{fill:#c1121f;font-size:13px}.b{fill:#0b4f8a}.inv{fill:#ffffff}.halo{font-size:13px;paint-order:stroke;stroke:#ffffff;stroke-width:5px}.box{fill:#ffffff;stroke:#1f2328;stroke-width:1.5}.core{fill:#0b4f8a;stroke:#0b4f8a}.ext{fill:#ffffff;stroke:#59636e;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#ffffff;stroke:#c1121f;stroke-width:2}.zone{fill:#eaf2f9;stroke:#0b4f8a;stroke-width:1.5}.bar,.dot{fill:#0b4f8a}.life{stroke:#d1d9e0;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#1f2328;stroke-width:1.7}.wr{stroke:#c1121f;stroke-dasharray:6 4}.wb{stroke:#0b4f8a;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b4f8a"/></marker></defs>
+<rect x="10" y="10" width="148" height="86" rx="5" class="box"/>
+<text x="84" y="40" class="t " text-anchor="middle">Prepare</text>
+<text x="84" y="58" class="s " text-anchor="middle">clause, visible</text>
+<text x="84" y="76" class="s " text-anchor="middle">signature, digest</text>
+<rect x="176" y="10" width="148" height="86" rx="5" class="core"/>
+<text x="250" y="49" class="t inv" text-anchor="middle">Sign</text>
+<text x="250" y="67" class="s inv" text-anchor="middle">with the key</text>
+<path d="M158 53H174" class="w" marker-end="url(#w)"/>
+<rect x="342" y="10" width="148" height="86" rx="5" class="box"/>
+<text x="416" y="40" class="t " text-anchor="middle">Timestamp</text>
+<text x="416" y="58" class="s " text-anchor="middle">the TSA gets</text>
+<text x="416" y="76" class="s " text-anchor="middle">only a digest</text>
+<path d="M324 53H340" class="w" marker-end="url(#w)"/>
+<rect x="508" y="10" width="148" height="86" rx="5" class="box"/>
+<text x="582" y="40" class="t " text-anchor="middle">Revocation</text>
+<text x="582" y="58" class="s " text-anchor="middle">chain, OCSP</text>
+<text x="582" y="76" class="s " text-anchor="middle">and CRL added</text>
+<path d="M490 53H506" class="w" marker-end="url(#w)"/>
+<rect x="674" y="10" width="148" height="86" rx="5" class="box"/>
+<text x="748" y="40" class="t " text-anchor="middle">Archive</text>
+<text x="748" y="58" class="s " text-anchor="middle">timestamp over</text>
+<text x="748" y="76" class="s " text-anchor="middle">the whole file</text>
+<path d="M656 53H672" class="w" marker-end="url(#w)"/>
+<rect x="840" y="10" width="148" height="86" rx="5" class="box"/>
+<text x="914" y="40" class="t " text-anchor="middle">Check</text>
+<text x="914" y="58" class="s " text-anchor="middle">before release,</text>
+<text x="914" y="76" class="s " text-anchor="middle">no network</text>
+<path d="M822 53H838" class="w" marker-end="url(#w)"/>
+<rect x="10" y="122" width="314" height="38" rx="4" class="bar" opacity="0.14"/>
+<text x="24" y="146" class="t" text-anchor="start">B-B</text>
+<text x="84" y="146" class="" text-anchor="start">who signed what</text>
+<rect x="10" y="172" width="480" height="38" rx="4" class="bar" opacity="0.21"/>
+<text x="24" y="196" class="t" text-anchor="start">B-T</text>
+<text x="84" y="196" class="" text-anchor="start">proves when it existed</text>
+<rect x="10" y="222" width="646" height="38" rx="4" class="bar" opacity="0.28"/>
+<text x="24" y="246" class="t" text-anchor="start">B-LT</text>
+<text x="84" y="246" class="" text-anchor="start">carries the data to verify it later</text>
+<rect x="10" y="272" width="812" height="38" rx="4" class="bar" opacity="0.35"/>
+<text x="24" y="296" class="t" text-anchor="start">B-LTA</text>
+<text x="84" y="296" class="" text-anchor="start">can be renewed with further timestamps</text>
+</svg>

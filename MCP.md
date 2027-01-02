@@ -22,17 +22,10 @@ The model picks the tool, reads the answer and explains it. The verdict itself a
 
 ## How it works
 
-```mermaid
-flowchart LR
-    user["User"] --> client["MCP client<br/>with a model"]
-    subgraph pc["User's computer"]
-        client -- "stdio: path, question" --> mcp["sign-mcp"]
-        mcp -- "reads" --> files[("Allowed folders")]
-    end
-    mcp -- "HTTPS: file, API key<br/>without signing keys" --> svc["sign-service<br/>/validate"]
-    svc -- "validation result" --> mcp
-    mcp -- "short report" --> client
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/mcp-server-dark.svg">
+  <img src="images/diagrams/mcp-server-light.svg" alt="The user asks the MCP client. The model passes a path to sign-mcp on the user's computer, which reads the file from an allowed folder and sends it to sign-service with an API key that has no signing keys. Only a short report returns to the model.">
+</picture>
 
 The model passes a path, not a document. The program reads the file and sends it to sign-service, and the model gets
 only the report. The content of the document never goes through the model.

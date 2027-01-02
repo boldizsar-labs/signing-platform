@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" color="#f0f6fc" role="img"><title>Browser and Bridge reach the web application through a reverse proxy; the web application and other clients call sign-service</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#f0f6fc}.t{font-weight:600}.s{font-size:13px;fill:#9198a1}.r{fill:#ff7f86;font-size:13px}.b{fill:#7db8ec}.inv{fill:#0d1117}.halo{font-size:13px;paint-order:stroke;stroke:#0d1117;stroke-width:5px}.box{fill:#0d1117;stroke:#f0f6fc;stroke-width:1.5}.core{fill:#7db8ec;stroke:#7db8ec}.ext{fill:#0d1117;stroke:#9198a1;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#0d1117;stroke:#ff7f86;stroke-width:2}.zone{fill:#15202c;stroke:#7db8ec;stroke-width:1.5}.bar,.dot{fill:#7db8ec}.life{stroke:#3d444d;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#f0f6fc;stroke-width:1.7}.wr{stroke:#ff7f86;stroke-dasharray:6 4}.wb{stroke:#7db8ec;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0f6fc"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7f86"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7db8ec"/></marker></defs>
+<rect x="10" y="10" width="190" height="300" rx="8" class="zone"/>
+<text x="24" y="33" class="t b" text-anchor="start">User's computer</text>
+<rect x="30" y="50" width="150" height="54" rx="5" class="box"/>
+<text x="105" y="82" class="t " text-anchor="middle">Browser</text>
+<rect x="30" y="142" width="150" height="54" rx="5" class="box"/>
+<text x="105" y="165" class="t " text-anchor="middle">Bridge</text>
+<text x="105" y="183" class="s " text-anchor="middle">approval API</text>
+<rect x="30" y="236" width="150" height="54" rx="5" class="ext"/>
+<text x="105" y="259" class="t " text-anchor="middle">User's key</text>
+<text x="105" y="277" class="s " text-anchor="middle">card or mobile</text>
+<path d="M105 196V236" class="w"/>
+<rect x="250" y="10" width="510" height="420" rx="8" class="zone"/>
+<text x="264" y="33" class="t b" text-anchor="start">Server</text>
+<rect x="270" y="50" width="130" height="146" rx="5" class="box"/>
+<text x="335" y="119" class="t " text-anchor="middle">Reverse proxy</text>
+<text x="335" y="137" class="s " text-anchor="middle">TLS</text>
+<rect x="460" y="50" width="130" height="60" rx="5" class="box"/>
+<text x="525" y="76" class="t " text-anchor="middle">Direct Signer</text>
+<text x="525" y="94" class="s " text-anchor="middle">web application</text>
+<rect x="625" y="50" width="120" height="60" rx="5" class="ext"/>
+<text x="685" y="76" class="t " text-anchor="middle">PostgreSQL</text>
+<text x="685" y="94" class="s " text-anchor="middle">users, sessions</text>
+<rect x="460" y="190" width="285" height="70" rx="5" class="core"/>
+<text x="602.5" y="221" class="t inv" text-anchor="middle">sign-service</text>
+<text x="602.5" y="239" class="s inv" text-anchor="middle">REST API and workers</text>
+<path d="M180 77H268" class="w" marker-end="url(#w)"/>
+<path d="M180 169H268" class="w" marker-end="url(#w)"/>
+<path d="M400 80H458" class="w" marker-end="url(#w)"/>
+<path d="M590 80H623" class="w" marker-end="url(#w)"/>
+<path d="M525 110V188" class="wb" marker-end="url(#wb)"/>
+<text x="537" y="154" class="s" text-anchor="start">HTTPS, API key</text>
+<rect x="10" y="350" width="190" height="60" rx="5" class="ext"/>
+<text x="105" y="376" class="t " text-anchor="middle">Other clients</text>
+<text x="105" y="394" class="s " text-anchor="middle">e.g. document management</text>
+<path d="M200 380H232V240H458" class="wb" marker-end="url(#wb)"/>
+<text x="345" y="231" class="s" text-anchor="middle">HTTPS, API key</text>
+<rect x="270" y="350" width="150" height="60" rx="5" class="ext"/>
+<text x="345" y="376" class="t " text-anchor="middle">PostgreSQL</text>
+<text x="345" y="394" class="s " text-anchor="middle">job queue, audit</text>
+<rect x="440" y="350" width="140" height="60" rx="5" class="ext"/>
+<text x="510" y="385" class="t " text-anchor="middle">Job files</text>
+<rect x="600" y="350" width="145" height="60" rx="5" class="ext"/>
+<text x="672.5" y="376" class="t " text-anchor="middle">Seal keys</text>
+<text x="672.5" y="394" class="s " text-anchor="middle">PKCS#11, PKCS#12</text>
+<path d="M600 260V305M345 305H672" class="w"/>
+<path d="M345 305V348" class="w" marker-end="url(#w)"/>
+<path d="M510 305V348" class="w" marker-end="url(#w)"/>
+<path d="M672 305V348" class="w" marker-end="url(#w)"/>
+<rect x="800" y="10" width="190" height="300" rx="8" class="zone"/>
+<text x="814" y="33" class="t b" text-anchor="start">Trust services</text>
+<rect x="820" y="50" width="150" height="54" rx="5" class="ext"/>
+<text x="895" y="82" class="t " text-anchor="middle">TSA</text>
+<rect x="820" y="142" width="150" height="54" rx="5" class="ext"/>
+<text x="895" y="174" class="t " text-anchor="middle">OCSP, CRL</text>
+<rect x="820" y="236" width="150" height="54" rx="5" class="ext"/>
+<text x="895" y="268" class="t " text-anchor="middle">EU trusted lists</text>
+<path d="M745 225H780" class="w"/>
+<path d="M780 225V77H818" class="w" marker-end="url(#w)"/>
+<path d="M780 169H818" class="w" marker-end="url(#w)"/>
+<path d="M780 225V263H818" class="w" marker-end="url(#w)"/>
+</svg>

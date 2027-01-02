@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" color="#1f2328" role="img"><title>Inside sign-service: the REST API leads to the approval watcher, the job queue, synchronous signing or validation; the signing core calls keys, TSA and OCSP or CRL</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#1f2328}.t{font-weight:600}.s{font-size:13px;fill:#59636e}.r{fill:#c1121f;font-size:13px}.b{fill:#0b4f8a}.inv{fill:#ffffff}.halo{font-size:13px;paint-order:stroke;stroke:#ffffff;stroke-width:5px}.box{fill:#ffffff;stroke:#1f2328;stroke-width:1.5}.core{fill:#0b4f8a;stroke:#0b4f8a}.ext{fill:#ffffff;stroke:#59636e;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#ffffff;stroke:#c1121f;stroke-width:2}.zone{fill:#eaf2f9;stroke:#0b4f8a;stroke-width:1.5}.bar,.dot{fill:#0b4f8a}.life{stroke:#d1d9e0;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#1f2328;stroke-width:1.7}.wr{stroke:#c1121f;stroke-dasharray:6 4}.wb{stroke:#0b4f8a;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c1121f"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b4f8a"/></marker></defs>
+<rect x="210" y="10" width="535" height="496" rx="8" class="zone"/>
+<text x="224" y="33" class="t b" text-anchor="start">sign-service</text>
+<rect x="10" y="50" width="155" height="60" rx="5" class="ext"/>
+<text x="87.5" y="76" class="t " text-anchor="middle">MCP server</text>
+<text x="87.5" y="94" class="s " text-anchor="middle">validation only</text>
+<rect x="10" y="140" width="155" height="60" rx="5" class="ext"/>
+<text x="87.5" y="166" class="t " text-anchor="middle">Bridge</text>
+<text x="87.5" y="184" class="s " text-anchor="middle">one-time token</text>
+<rect x="10" y="240" width="155" height="60" rx="5" class="ext"/>
+<text x="87.5" y="266" class="t " text-anchor="middle">Direct Signer</text>
+<text x="87.5" y="284" class="s " text-anchor="middle">web application</text>
+<rect x="10" y="340" width="155" height="60" rx="5" class="ext"/>
+<text x="87.5" y="366" class="t " text-anchor="middle">Other clients</text>
+<text x="87.5" y="384" class="s " text-anchor="middle">C# client or REST</text>
+<rect x="228" y="50" width="130" height="360" rx="5" class="box"/>
+<text x="293" y="181" class="t " text-anchor="middle">REST API</text>
+<text x="293" y="199" class="s " text-anchor="middle">API key or</text>
+<text x="293" y="217" class="s " text-anchor="middle">token check</text>
+<text x="293" y="235" class="s " text-anchor="middle">
+</text>
+<text x="293" y="253" class="s " text-anchor="middle">which client</text>
+<text x="293" y="271" class="s " text-anchor="middle">may use</text>
+<text x="293" y="289" class="s " text-anchor="middle">which key</text>
+<rect x="400" y="50" width="155" height="56" rx="5" class="box"/>
+<text x="477.5" y="83" class="t " text-anchor="middle">Approval watcher</text>
+<rect x="400" y="140" width="155" height="66" rx="5" class="box"/>
+<text x="477.5" y="169" class="t " text-anchor="middle">Job queue</text>
+<text x="477.5" y="187" class="s " text-anchor="middle">and workers</text>
+<rect x="400" y="236" width="155" height="60" rx="5" class="box"/>
+<text x="477.5" y="262" class="t " text-anchor="middle">Synchronous</text>
+<text x="477.5" y="280" class="s " text-anchor="middle">signing</text>
+<rect x="400" y="350" width="155" height="60" rx="5" class="box"/>
+<text x="477.5" y="385" class="t " text-anchor="middle">Validation</text>
+<rect x="400" y="436" width="155" height="54" rx="5" class="box"/>
+<text x="477.5" y="468" class="t " text-anchor="middle">Callback sender</text>
+<rect x="600" y="140" width="128" height="206" rx="5" class="core"/>
+<text x="664" y="203" class="t inv" text-anchor="middle">Signing core</text>
+<text x="664" y="221" class="s inv" text-anchor="middle">EU DSS</text>
+<text x="664" y="239" class="s inv" text-anchor="middle">
+</text>
+<text x="664" y="257" class="s inv" text-anchor="middle">PAdES, CAdES</text>
+<text x="664" y="275" class="s inv" text-anchor="middle">XAdES, JAdES</text>
+<text x="664" y="293" class="s inv" text-anchor="middle">ASiC-S, ASiC-E</text>
+<rect x="790" y="140" width="200" height="56" rx="5" class="ext"/>
+<text x="890" y="164" class="t " text-anchor="middle">Seal keys</text>
+<text x="890" y="182" class="s " text-anchor="middle">HSM, Windows, PKCS#12</text>
+<rect x="790" y="215" width="200" height="56" rx="5" class="ext"/>
+<text x="890" y="239" class="t " text-anchor="middle">TSA</text>
+<text x="890" y="257" class="s " text-anchor="middle">one profile per key</text>
+<rect x="790" y="290" width="200" height="56" rx="5" class="ext"/>
+<text x="890" y="314" class="t " text-anchor="middle">OCSP, CRL</text>
+<text x="890" y="332" class="s " text-anchor="middle">cached 60 s and 1 h</text>
+<rect x="790" y="365" width="200" height="56" rx="5" class="ext"/>
+<text x="890" y="389" class="t " text-anchor="middle">EU trusted lists</text>
+<text x="890" y="407" class="s " text-anchor="middle">background refresh</text>
+<path d="M165 80H226" class="w" marker-end="url(#w)"/>
+<path d="M88 200V238" class="w" marker-end="url(#w)"/>
+<text x="98" y="224" class="s" text-anchor="start">proxied</text>
+<path d="M165 270H226" class="w" marker-end="url(#w)"/>
+<path d="M165 360H226" class="w" marker-end="url(#w)"/>
+<path d="M358 78H398" class="w" marker-end="url(#w)"/>
+<path d="M358 173H398" class="w" marker-end="url(#w)"/>
+<path d="M358 266H398" class="w" marker-end="url(#w)"/>
+<path d="M358 380H398" class="w" marker-end="url(#w)"/>
+<path d="M477 106V138" class="w" marker-end="url(#w)"/>
+<path d="M555 173H598" class="wb" marker-end="url(#wb)"/>
+<path d="M555 266H598" class="wb" marker-end="url(#wb)"/>
+<path d="M728 168H788" class="wb" marker-end="url(#wb)"/>
+<path d="M728 243H788" class="wb" marker-end="url(#wb)"/>
+<path d="M728 318H788" class="wb" marker-end="url(#wb)"/>
+<path d="M555 393H788" class="w" marker-end="url(#w)"/>
+<path d="M400 463H186V384H167" class="w" marker-end="url(#w)"/>
+<text x="300" y="454" class="s" text-anchor="middle">signed with HMAC</text>
+<rect x="228" y="550" width="160" height="60" rx="5" class="ext"/>
+<text x="308" y="576" class="t " text-anchor="middle">PostgreSQL</text>
+<text x="308" y="594" class="s " text-anchor="middle">jobs, audit</text>
+<rect x="408" y="550" width="150" height="60" rx="5" class="ext"/>
+<text x="483" y="576" class="t " text-anchor="middle">Job files</text>
+<text x="483" y="594" class="s " text-anchor="middle">input and output</text>
+<rect x="578" y="550" width="167" height="60" rx="5" class="ext"/>
+<text x="661.5" y="576" class="t " text-anchor="middle">Shared storage</text>
+<text x="661.5" y="594" class="s " text-anchor="middle">path-based requests</text>
+<rect x="790" y="550" width="200" height="60" rx="5" class="ext"/>
+<text x="890" y="576" class="t " text-anchor="middle">Prometheus</text>
+<text x="890" y="594" class="s " text-anchor="middle">metrics on its own port</text>
+<path d="M308 506V548" class="w" marker-end="url(#w)"/>
+<path d="M483 506V548" class="w" marker-end="url(#w)"/>
+<path d="M661 506V548" class="w" marker-end="url(#w)"/>
+<path d="M890 550V480H747" class="w" marker-end="url(#w)"/>
+</svg>

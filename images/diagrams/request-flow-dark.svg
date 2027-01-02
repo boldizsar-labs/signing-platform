@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1790" width="1000" height="1790" color="#f0f6fc" role="img"><title>Flowchart of a PDF signing request: checks, then the synchronous or the job path, approval when a person holds the key, signing, retry or failure, and notification</title><style>text{font:14px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:#f0f6fc}.t{font-weight:600}.s{font-size:13px;fill:#9198a1}.r{fill:#ff7f86;font-size:13px}.b{fill:#7db8ec}.inv{fill:#0d1117}.halo{font-size:13px;paint-order:stroke;stroke:#0d1117;stroke-width:5px}.box{fill:#0d1117;stroke:#f0f6fc;stroke-width:1.5}.core{fill:#7db8ec;stroke:#7db8ec}.ext{fill:#0d1117;stroke:#9198a1;stroke-width:1.5;stroke-dasharray:5 4}.bad{fill:#0d1117;stroke:#ff7f86;stroke-width:2}.zone{fill:#15202c;stroke:#7db8ec;stroke-width:1.5}.bar,.dot{fill:#7db8ec}.life{stroke:#3d444d;stroke-width:2}.w,.wr,.wb{fill:none;stroke:#f0f6fc;stroke-width:1.7}.wr{stroke:#ff7f86;stroke-dasharray:6 4}.wb{stroke:#7db8ec;stroke-width:2}</style><defs><marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0f6fc"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7f86"/></marker><marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7db8ec"/></marker></defs>
+<rect x="330" y="10" width="280" height="52" rx="26" class="box"/>
+<text x="470" y="32" class="t " text-anchor="middle">Request arrives</text>
+<text x="470" y="50" class="s " text-anchor="middle">HTTPS, X-Api-Key</text>
+<path d="M470 62V98" class="w" marker-end="url(#w)"/>
+<path class="box" d="M325 144L470 98L615 144L470 190z"/>
+<text x="470" y="149" class="t " text-anchor="middle">Known API key?</text>
+<path d="M615 144H698" class="wr" marker-end="url(#wr)"/>
+<text x="655" y="135" class="r" text-anchor="middle">no</text>
+<rect x="700" y="120" width="250" height="48" rx="24" class="bad"/>
+<text x="825" y="149" class="t " text-anchor="middle">401</text>
+<path d="M470 190V226" class="w" marker-end="url(#w)"/>
+<text x="484" y="215" class="s" text-anchor="start">yes</text>
+<path class="box" d="M310 278L470 226L630 278L470 330z"/>
+<text x="470" y="274" class="t " text-anchor="middle">Level, key and</text>
+<text x="470" y="292" class="s " text-anchor="middle">signer allowed?</text>
+<path d="M630 278H698" class="wr" marker-end="url(#wr)"/>
+<text x="662" y="269" class="r" text-anchor="middle">no</text>
+<rect x="700" y="252" width="250" height="52" rx="26" class="bad"/>
+<text x="825" y="283" class="t " text-anchor="middle">400, 403 or 409</text>
+<path d="M470 330V366" class="w" marker-end="url(#w)"/>
+<text x="484" y="354" class="s" text-anchor="start">yes</text>
+<rect x="330" y="368" width="280" height="64" rx="5" class="box"/>
+<text x="470" y="396" class="t " text-anchor="middle">Upload into a file</text>
+<text x="470" y="414" class="s " text-anchor="middle">SHA-256, size, PDF header</text>
+<path d="M470 432V466" class="w" marker-end="url(#w)"/>
+<path class="box" d="M335 514L470 466L605 514L470 562z"/>
+<text x="470" y="519" class="t " text-anchor="middle">Which endpoint?</text>
+<path d="M335 514H272" class="w" marker-end="url(#w)"/>
+<text x="302" y="505" class="s" text-anchor="middle">sync</text>
+<rect x="20" y="482" width="250" height="64" rx="5" class="box"/>
+<text x="145" y="510" class="t " text-anchor="middle">The caller waits</text>
+<text x="145" y="528" class="s " text-anchor="middle">small, quick requests</text>
+<path d="M145 546V1202" class="w" marker-end="url(#w)"/>
+<path d="M470 562V598" class="w" marker-end="url(#w)"/>
+<text x="484" y="586" class="s" text-anchor="start">job</text>
+<path class="box" d="M310 650L470 598L630 650L470 702z"/>
+<text x="470" y="646" class="t " text-anchor="middle">Idempotency-Key</text>
+<text x="470" y="664" class="s " text-anchor="middle">seen before?</text>
+<path d="M630 650H698" class="w" marker-end="url(#w)"/>
+<text x="662" y="641" class="s" text-anchor="middle">yes</text>
+<rect x="700" y="614" width="250" height="72" rx="5" class="box"/>
+<text x="825" y="646" class="t " text-anchor="middle">Same request: that job</text>
+<text x="825" y="664" class="s " text-anchor="middle">different request: 409</text>
+<path d="M470 702V738" class="w" marker-end="url(#w)"/>
+<text x="484" y="726" class="s" text-anchor="start">no</text>
+<path class="box" d="M310 790L470 738L630 790L470 842z"/>
+<text x="470" y="786" class="t " text-anchor="middle">Does a person</text>
+<text x="470" y="804" class="s " text-anchor="middle">hold the key?</text>
+<path d="M630 790H698" class="w" marker-end="url(#w)"/>
+<text x="662" y="781" class="s" text-anchor="middle">yes</text>
+<rect x="700" y="754" width="250" height="72" rx="5" class="box"/>
+<text x="825" y="786" class="t " text-anchor="middle">AWAITING_APPROVAL</text>
+<text x="825" y="804" class="s " text-anchor="middle">202 with a one-time token</text>
+<path d="M825 826V856" class="w" marker-end="url(#w)"/>
+<rect x="700" y="858" width="250" height="72" rx="5" class="box"/>
+<text x="825" y="890" class="t " text-anchor="middle">Check the certificate</text>
+<text x="825" y="908" class="s " text-anchor="middle">expected signer, issuer</text>
+<path d="M825 930V960" class="w" marker-end="url(#w)"/>
+<rect x="700" y="962" width="250" height="60" rx="5" class="box"/>
+<text x="825" y="988" class="t " text-anchor="middle">Send the digest</text>
+<text x="825" y="1006" class="s " text-anchor="middle">signing time is fixed</text>
+<path d="M825 1022V1052" class="w" marker-end="url(#w)"/>
+<rect x="700" y="1054" width="250" height="60" rx="5" class="box"/>
+<text x="825" y="1080" class="t " text-anchor="middle">The person approves</text>
+<text x="825" y="1098" class="s " text-anchor="middle">signature value returns</text>
+<path d="M470 842V912" class="w" marker-end="url(#w)"/>
+<text x="484" y="880" class="s" text-anchor="start">no</text>
+<rect x="345" y="914" width="250" height="60" rx="5" class="box"/>
+<text x="470" y="940" class="t " text-anchor="middle">Response: 202</text>
+<text x="470" y="958" class="s " text-anchor="middle">job id</text>
+<path d="M470 974V1056" class="w" marker-end="url(#w)"/>
+<rect x="360" y="1058" width="220" height="52" rx="26" class="box"/>
+<text x="470" y="1089" class="t " text-anchor="middle">QUEUED</text>
+<path d="M700 1084H582" class="w" marker-end="url(#w)"/>
+<path d="M470 1110V1128" class="w" marker-end="url(#w)"/>
+<rect x="330" y="1130" width="280" height="52" rx="5" class="box"/>
+<text x="470" y="1152" class="t " text-anchor="middle">RUNNING</text>
+<text x="470" y="1170" class="s " text-anchor="middle">one worker, 5 minute lease</text>
+<path d="M470 1182V1202" class="w" marker-end="url(#w)"/>
+<rect x="20" y="1204" width="590" height="96" rx="5" class="core"/>
+<text x="315" y="1239" class="t inv" text-anchor="middle">Signing core</text>
+<text x="315" y="1257" class="s inv" text-anchor="middle">clause, visible signature, digest, signature, timestamp, revocation data</text>
+<text x="315" y="1275" class="s inv" text-anchor="middle">ends with an integrity check</text>
+<path d="M145 1300V1492" class="w" marker-end="url(#w)"/>
+<text x="159" y="1388" class="s" text-anchor="start">success</text>
+<text x="159" y="1406" class="s" text-anchor="start">(else 4xx, 500 or 503)</text>
+<rect x="20" y="1494" width="250" height="72" rx="5" class="box"/>
+<text x="145" y="1526" class="t " text-anchor="middle">Signed PDF in the response</text>
+<text x="145" y="1544" class="s " text-anchor="middle">and an audit entry</text>
+<path d="M470 1300V1336" class="w" marker-end="url(#w)"/>
+<path class="box" d="M345 1386L470 1336L595 1386L470 1436z"/>
+<text x="470" y="1391" class="t " text-anchor="middle">Success?</text>
+<path d="M595 1386H683" class="wr" marker-end="url(#wr)"/>
+<text x="639" y="1377" class="r" text-anchor="middle">no</text>
+<path class="box" d="M685 1386L825 1331L965 1386L825 1441z"/>
+<text x="825" y="1382" class="t " text-anchor="middle">Temporary error,</text>
+<text x="825" y="1400" class="s " text-anchor="middle">attempts left?</text>
+<path d="M825 1331V1146H640V1102H566" class="wr" marker-end="url(#wr)"/>
+<text x="837" y="1262" class="r" text-anchor="start">yes: 10 s, 20 s ...</text>
+<path d="M825 1441V1502" class="wr" marker-end="url(#wr)"/>
+<text x="837" y="1476" class="r" text-anchor="start">no</text>
+<rect x="715" y="1504" width="220" height="52" rx="26" class="bad"/>
+<text x="825" y="1535" class="t " text-anchor="middle">FAILED</text>
+<path d="M950 1084H985" class="wr"/>
+<path d="M950 894H985V1530H937" class="wr" marker-end="url(#wr)"/>
+<text x="975" y="1172" class="r" text-anchor="end">rejected, expired</text>
+<text x="975" y="1190" class="r" text-anchor="end">or wrong signer</text>
+<path d="M470 1436V1492" class="w" marker-end="url(#w)"/>
+<text x="484" y="1468" class="s" text-anchor="start">yes</text>
+<rect x="345" y="1494" width="250" height="72" rx="5" class="box"/>
+<text x="470" y="1526" class="t " text-anchor="middle">DONE</text>
+<text x="470" y="1544" class="s " text-anchor="middle">with the audit entry</text>
+<path d="M470 1566V1610" class="w" marker-end="url(#w)"/>
+<path d="M825 1556V1610" class="w" marker-end="url(#w)"/>
+<rect x="345" y="1612" width="590" height="62" rx="5" class="box"/>
+<text x="640" y="1639" class="t " text-anchor="middle">The client is told</text>
+<text x="640" y="1657" class="s " text-anchor="middle">callback, or long polling for up to 60 s</text>
+<path d="M470 1674V1710" class="w" marker-end="url(#w)"/>
+<rect x="330" y="1712" width="280" height="56" rx="28" class="box"/>
+<text x="470" y="1736" class="t " text-anchor="middle">Download the result</text>
+<text x="470" y="1754" class="s " text-anchor="middle">for 24 hours</text>
+</svg>

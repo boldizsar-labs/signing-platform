@@ -129,20 +129,10 @@ Repr-Digest: sha-256=:nB...BK:=
 
 ## Job states
 
-```mermaid
-stateDiagram-v2
-    [*] --> QUEUED: submitted
-    [*] --> AWAITING_APPROVAL: key needs a person
-    AWAITING_APPROVAL --> QUEUED: signer approved
-    AWAITING_APPROVAL --> FAILED: rejected, wrong signer or expired
-    QUEUED --> RUNNING: a worker takes it
-    RUNNING --> DONE
-    RUNNING --> QUEUED: retry (TSA down, lease lost)
-    RUNNING --> FAILED: permanent error
-    QUEUED --> FAILED: still waiting after 24 h
-    DONE --> [*]: deleted after the retention time
-    FAILED --> [*]: deleted after the retention time
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/job-states-dark.svg">
+  <img src="images/diagrams/job-states-light.svg" alt="Job states. A job starts as QUEUED, or as AWAITING_APPROVAL if the key needs a person, and is queued once the signer approved. A worker takes it to RUNNING, then it ends as DONE or FAILED. A retry puts it back to QUEUED. Rejection, a wrong signer, expiry or 24 hours of waiting end in FAILED.">
+</picture>
 
 The client can also delete a job in any state except `RUNNING`, where the answer is `409`. Deleting an unfinished job
 cancels it. While a job waits for an approval it shares with others, only the whole batch can be deleted.

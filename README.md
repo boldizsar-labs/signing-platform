@@ -28,6 +28,7 @@ assistance.
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
+- [Inside the service](ARCHITECTURE.md) (separate page)
 - [API overview](API.md) (separate page)
 - [Signature checking for AI models](MCP.md) (separate page)
 - [Key decisions](#key-decisions)
@@ -118,46 +119,15 @@ validation result notes that the chain does not reach a trusted list.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph user["User's computer"]
-        browser[Browser]
-        bridge["Direct Signer Bridge"]
-        key[("Smart card or<br/>mobile key (KSP)")]
-    end
-    subgraph host["Server"]
-        proxy["Reverse proxy<br/>(TLS)"]
-        web["Direct Signer<br/>web application"]
-        webdb[("PostgreSQL")]
-        svc["sign-service"]
-        svcdb[("PostgreSQL<br/>job queue, audit")]
-        files[("Job files")]
-        hsm[("Seal keys<br/>PKCS#11 / PKCS#12")]
-    end
-    subgraph trust["Trust services"]
-        tsa["TSA"]
-        ocsp["OCSP / CRL"]
-        lotl["EU trusted lists"]
-    end
-    edms["Other clients<br/>(e.g. a document<br/>management system)"]
-
-    browser -- HTTPS --> proxy --> web
-    bridge -- "approval API<br/>(via web app)" --> proxy
-    bridge --- key
-    web --> webdb
-    web -- "HTTPS, API key" --> svc
-    edms -- "HTTPS, API key" --> svc
-    svc --> svcdb
-    svc --> files
-    svc --- hsm
-    svc --> tsa
-    svc --> ocsp
-    svc --> lotl
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/system-dark.svg">
+  <img src="images/diagrams/system-light.svg" alt="The browser and the Bridge reach the Direct Signer web application through a reverse proxy. Direct Signer and other clients call sign-service over HTTPS with an API key. sign-service uses PostgreSQL, job files, seal keys, and the TSA, OCSP, CRL and EU trusted list services.">
+</picture>
 
 **sign-service** is one process: REST API and signing workers share a PostgreSQL job queue. Workers take jobs
 with `FOR UPDATE SKIP LOCKED`, so several instances can share one database. Documents are stored as files, and
-the queue holds only references and hashes. The REST API is summarised in [API.md](API.md).
+the queue holds only references and hashes. The REST API is summarised in [API.md](API.md), and
+[ARCHITECTURE.md](ARCHITECTURE.md) shows the inside of the service and the full path of a request.
 
 **Direct Signer** never signs anything itself. It keeps users, sessions and the files of the last 24 hours, and
 sends work to the service with its API key. The Bridge reaches the service's approval endpoints through the web
@@ -165,31 +135,10 @@ application, so the service does not need to be reachable from users' computers.
 
 ### Personal signature with a key on the user's computer
 
-```mermaid
-sequenceDiagram
-    actor U as User
-    participant W as Web application
-    participant S as sign-service
-    participant B as Bridge
-    participant K as Card / KSP
-    participant T as TSA, OCSP
-
-    U->>W: Upload, choose personal signature
-    W->>S: Submit job (key: client, Expected-Signer, On-Behalf-Of)
-    S-->>W: AWAITING_APPROVAL, one-time token
-    U->>B: "Start signing" opens sign-client://...&token=...
-    B->>S: Get request (documents, expected signer, deadline)
-    B->>K: Find matching certificate
-    B->>S: Certificate chain
-    S->>S: Check signer, prepare PDFs, compute digests
-    S-->>B: Digests to sign
-    B->>K: Sign digests (PIN on card, or approval on phone)
-    B->>S: Signature values
-    S->>S: Verify values against the certificate
-    S->>T: Timestamp, revocation data
-    S-->>W: DONE
-    W-->>U: Download signed files
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/personal-signature-dark.svg">
+  <img src="images/diagrams/personal-signature-light.svg" alt="Sequence of a personal signature. The web application submits a job and gets a one-time token. The Bridge opens with the token, sends the certificate, gets the digests, has them signed by the card or the phone, and returns the signature values. The service verifies them, adds the timestamp and revocation data, and the user downloads the signed files.">
+</picture>
 
 The service checks every signature value against the certificate before it builds the final document. A wrong
 key, a wrong certificate or a tampered value fails the job; it never produces an invalid PDF.
@@ -212,8 +161,8 @@ to run, back up and monitor, and the measured throughput did not need it.
 the database keeps the queue small, and files can be moved instead of copied between steps. The cost: several
 instances need shared storage (see [Kubernetes](#kubernetes)).
 
-**4. Key types as plugins.** Built-in key sources are the Windows store, PKCS#12 and PKCS#11. Client-side keys
-are a plugin loaded through `ServiceLoader`. A key source that needs a vendor SDK, such as a provider's remote
+**4. Key types as plugins.** Built-in key sources are the Windows store, PKCS#12, PKCS#11 and client-side keys. All
+of them use the same plugin interface, loaded through `ServiceLoader`. A key source that needs a vendor SDK, such as a provider's remote
 signing service, can be added the same way, without putting the SDK into the core.
 
 **5. Personal signatures with the user's own key, signing only digests.** The service prepares the document and
